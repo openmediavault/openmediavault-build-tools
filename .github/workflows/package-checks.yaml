@@ -1,0 +1,106 @@
+name: Package checks
+
+on:
+  workflow_call:
+    inputs:
+      path:
+        description: Directory that contains the package or packages to check
+        type: string
+        default: .
+
+permissions:
+  contents: read
+
+env:
+  OMV_MK: /usr/local/share/openmediavault-build-tools/openmediavault.mk
+
+jobs:
+  lint-i18n:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install build tools
+        uses: $/.github/actions/setup
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext python3-polib
+
+      - name: Run omv_lint_i18n
+        working-directory: ${{ inputs.path }}
+        run: make -f "$OMV_MK" omv_lint_i18n
+
+  lint-salt:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install build tools
+        uses: $/.github/actions/setup
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-jinja2
+
+      - name: Run omv_lint_salt
+        working-directory: ${{ inputs.path }}
+        run: make -f "$OMV_MK" omv_lint_salt
+
+  lint-python:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install build tools
+        uses: $/.github/actions/setup
+
+      - name: Install dependencies
+        run: pipx install autopep8
+
+      - name: Run omv_lint_pep8
+        working-directory: ${{ inputs.path }}
+        run: make -f "$OMV_MK" omv_lint_pep8
+
+  lint-php:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install build tools
+        uses: $/.github/actions/setup
+
+      - name: Run omv_lint_php
+        working-directory: ${{ inputs.path }}
+        run: make -f "$OMV_MK" omv_lint_php
+
+  lint-go:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install build tools
+        uses: $/.github/actions/setup
+
+      - name: Set up Go
+        if: hashFiles('**/go.mod') != ''
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Run omv_lint_go
+        working-directory: ${{ inputs.path }}
+        run: make -f "$OMV_MK" omv_lint_go

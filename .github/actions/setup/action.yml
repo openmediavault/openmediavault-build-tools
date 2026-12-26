@@ -1,0 +1,9 @@
+name: Set up openmediavault-build-tools
+description: Install the build tools to /usr/local/share/openmediavault-build-tools
+
+runs:
+  using: composite
+  steps:
+    - name: Install build tools
+      shell: bash
+      run: sudo make -C "$GITHUB_ACTION_PATH/../../.." install
